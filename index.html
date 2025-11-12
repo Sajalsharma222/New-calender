@@ -177,7 +177,6 @@
         let dayIndex = (startDay + d - 1) % 7;
         let classes = "day";
         if (dayIndex === 6) classes += " saturday";
-        if (d === 1 && currentMonth === 0) classes += " today"; // highlight Baisakh 1
         datesContainer.innerHTML += `<div class="${classes}">${d}</div>`;
       }
     }
