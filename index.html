@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>नेपाल पात्रो (Nepali Calendar)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background: url('https://upload.wikimedia.org/wikipedia/commons/3/30/Hindu_gods.jpg') center/cover no-repeat fixed;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      backdrop-filter: blur(2px);
+    }
+
+    .calendar {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      overflow: hidden;
+      transition: 0.3s ease;
+    }
+
+    .calendar:hover {
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      transform: scale(1.01);
+    }
+
+    .calendar-header {
+      background: linear-gradient(90deg, #ff6600, #ffcc00);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .calendar-header h3 {
+      margin: 0;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .calendar-header button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      padding: 5px 15px;
+      border-radius: 8px;
+      transition: background 0.3s;
+    }
+
+    .calendar-header button:hover {
+      background: rgba(255,255,255,0.4);
+    }
+
+    #prevBtn { left: 20px; }
+    #nextBtn { right: 20px; }
+
+    .calendar-body {
+      padding: 20px;
+      background: rgba(255,255,255,0.8);
+      border-radius: 0 0 20px 20px;
+    }
+
+    .day-name, .day {
+      width: calc(100% / 7);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .day-name {
+      color: #ff6600;
+      font-weight: 600;
+      padding-bottom: 10px;
+    }
+
+    .dates {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .day {
+      padding: 12px 0;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .day:hover {
+      background: rgba(255, 204, 0, 0.15);
+      transform: scale(1.05);
+    }
+
+    .saturday {
+      color: #e60000;
+      font-weight: 600;
+    }
+
+    .today {
+      background: linear-gradient(90deg, #ff6600, #ffcc00);
+      color: white !important;
+      font-weight: bold;
+      box-shadow: 0 0 10px rgba(255, 102, 0, 0.6);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .calendar-body > div {
+      animation: fadeIn 0.4s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="calendar">
+    <div class="calendar-header">
+      <button id="prevBtn">⟨</button>
+      <h3 id="monthYear">Loading...</h3>
+      <button id="nextBtn">⟩</button>
+    </div>
+    <div class="calendar-body">
+      <div class="d-flex text-center fw-bold">
+        <div class="day-name">आइत</div>
+        <div class="day-name">सोम</div>
+        <div class="day-name">मंगल</div>
+        <div class="day-name">बुध</div>
+        <div class="day-name">बिही</div>
+        <div class="day-name">शुक्र</div>
+        <div class="day-name saturday">शनि</div>
+      </div>
+      <div id="dates" class="dates"></div>
+    </div>
+  </div>
+
+  <script>
+    const nepaliMonths = [
+      "बैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज",
+      "कार्तिक", "मंसिर", "पौष", "माघ", "फागुन", "चैत्र"
+    ];
+
+    const monthDays = [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30];
+    let currentYear = 2082;
+    let currentMonth = 0; // बैशाख
+    let startDay = 1;     // बैशाख 1 starts on Monday (सोमबार)
+
+    function renderCalendar() {
+      const monthName = nepaliMonths[currentMonth];
+      document.getElementById("monthYear").innerText = `${monthName} ${currentYear}`;
+
+      const totalDays = monthDays[currentMonth];
+      const datesContainer = document.getElementById("dates");
+      datesContainer.innerHTML = "";
+
+      // Blank cells before the 1st day
+      for (let i = 0; i < startDay; i++) {
+        datesContainer.innerHTML += `<div class="day"></div>`;
+      }
+
+      // Days of the month
+      for (let d = 1; d <= totalDays; d++) {
+        let dayIndex = (startDay + d - 1) % 7;
+        let classes = "day";
+        if (dayIndex === 6) classes += " saturday";
+        if (d === 1 && currentMonth === 0) classes += " today"; // highlight Baisakh 1
+        datesContainer.innerHTML += `<div class="${classes}">${d}</div>`;
+      }
+    }
+
+    function nextMonth() {
+      const totalDays = monthDays[currentMonth];
+      const endDay = (startDay + totalDays) % 7;
+      startDay = endDay;
+      currentMonth++;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      renderCalendar();
+    }
+
+    function prevMonth() {
+      currentMonth--;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      const prevDays = monthDays[currentMonth];
+      startDay = (startDay - (prevDays % 7) + 7) % 7;
+      renderCalendar();
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", nextMonth);
+    document.getElementById("prevBtn").addEventListener("click", prevMonth);
+
+    renderCalendar();
+  </script>
+</body>
+</html>
